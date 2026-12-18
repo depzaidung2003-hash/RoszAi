@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>RoszAi • Giáng Sinh Ấm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c1526;--bg2:#1d2638;--bg3:#2c2129;
+  --ink:#f6f0e7;--muted:rgba(246,240,231,.64);
+  --amber:#f3bd78;--amber2:#efbd85;--brown:#b9794e;
+  --glass:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  --line:rgba(255,255,255,.18);
+  --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+  font:15px/1.65 "Quicksand",system-ui,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 68%,rgba(240,155,85,.34),transparent 55%),
+    linear-gradient(var(--bg),var(--bg2) 55%,var(--bg3));
+}
+
+/* ===== CẢNH NỀN ===== */
+.scene{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.moon{position:absolute;right:12%;top:11%;width:46px;height:46px;border-radius:50%;
+  background:#f8e2bb;box-shadow:0 0 40px 8px rgba(255,214,160,.3);transition:.8s}
+.moon::after{content:"";position:absolute;inset:-14px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,225,175,.15),transparent 70%)}
+.city{position:absolute;left:0;right:0;bottom:11%;height:34%;display:flex;align-items:flex-end;gap:6px}
+.city i{flex:1;border-radius:6px 6px 0 0;border-top:5px solid #dfe9f5;
+  background:
+    repeating-linear-gradient(90deg,#1a2231 0 9px,transparent 9px 15px),
+    repeating-linear-gradient(#1a2231 0 16px,rgba(255,190,110,.55) 16px 23px)}
+.ground{position:absolute;left:-8%;right:-8%;bottom:-4%;height:22%;
+  border-radius:50% 50% 0 0/28% 28% 0 0;
+  background:linear-gradient(#e8eef6,#a8b8cc 35%,#4a5568)}
+.lamp{position:absolute;bottom:11%;width:3px;height:30%;background:#39404d}
+.lamp::before{content:"";position:absolute;top:-6px;left:-8px;width:19px;height:12px;border-radius:9px;
+  background:#ffd89e;box-shadow:0 0 30px 14px rgba(255,180,100,.4);transition:.8s}
+.house{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);
+  width:min(250px,66vw);height:min(180px,27vh)}
+.house div{position:absolute}
+.house .body{left:12%;right:12%;bottom:0;height:58%;
+  background:linear-gradient(#3a2e28,#2a221c);box-shadow:0 0 40px rgba(255,160,80,.15)}
+.house .roof{left:0;right:0;bottom:54%;height:42%;
+  background:linear-gradient(#f4f8fc 0 16%,#5a4038 30%,#3d2c26);
+  clip-path:polygon(50% 0,100% 100%,0 100%)}
+.house .chimney{right:22%;bottom:68%;width:18px;height:28%;
+  background:#43332c;border-top:6px solid #2e2420}
+.house .smoke{right:23%;bottom:96%;width:10px;height:10px;border-radius:50%;
+  background:rgba(220,220,230,.45);filter:blur(3px);animation:smoke 4s ease-out infinite}
+@keyframes smoke{to{transform:translateY(-55px) scale(2.2);opacity:0}}
+.house .window{width:24%;height:38%;bottom:30%;
+  background:linear-gradient(#ffe0a8,#f0b060);
+  box-shadow:0 0 18px 6px rgba(255,180,90,.45);transition:.8s}
+.house .window.left{left:14%}.house .window.right{right:14%}
+.house .window::before{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,transparent 47%,#6b4a35 47% 53%,transparent 53%),
+    linear-gradient(transparent 47%,#6b4a35 47% 53%,transparent 53%)}
+.house .door{left:41%;width:18%;height:52%;bottom:0;background:#4a342c;border-radius:6px 6px 0 0}
+.tree{position:absolute;bottom:15%;width:0;height:0;border:solid transparent;
+  border-width:0 24px 70px;border-bottom-color:#1a2a30}
+.tree::before{content:"";position:absolute;left:-30px;top:36px;border:solid transparent;
+  border-width:0 30px 50px;border-bottom-color:#1a2a30}
+.glow-dot{position:absolute;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,220,160,.6),transparent 70%);
+  animation:float 7s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-22px);opacity:.3}}
+body.dim .lamp::before,body.dim .moon{opacity:.25;box-shadow:none}
+body.dim .house .window{background:#4a4038;box-shadow:none}
+body.dim .smoke{display:none}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* ===== KHUNG KIỂU CLAUDE ===== */
+.shell{
+  position:relative;z-index:3;flex:1;display:flex;flex-direction:column;
+  width:100%;max-width:780px;margin:0 auto;min-height:0;
+}
+header{
+  display:flex;align-items:center;gap:8px;
+  margin:10px 12px 0;padding:8px 10px 8px 12px;border-radius:18px;
+  background:var(--glass);border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.22);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.brand .logo{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  font-size:15px;flex:none;
+  background:linear-gradient(145deg,rgba(243,189,120,.9),rgba(185,121,78,.9));
+  box-shadow:0 4px 12px rgba(185,121,78,.4);
+}
+.brand h1{margin:0;font:700 20px "Dancing Script",cursive;color:#ffe0b7;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:10px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted)}
+button{
+  font:600 13px "Quicksand",sans-serif;color:var(--ink);cursor:pointer;
+  border:1px solid var(--line);border-radius:14px;padding:8px 11px;
+  background:rgba(255,255,255,.07);
+  transition:transform .35s var(--ease),background .35s;
+}
+button:hover{background:rgba(255,200,140,.2)}
+button:active{transform:scale(.93)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.icon-btn{padding:7px 9px;font-size:14px;line-height:1;flex:none}
+
+main{
+  flex:1;overflow-y:auto;padding:24px 20px 10px;
+  scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 12px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 12px),transparent 100%);
+}
+main::-webkit-scrollbar{width:5px}
+main::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px}
+
+.intro{
+  margin:0 0 18px;padding:16px 18px;border-radius:20px;
+  background:var(--glass);border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.22);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  font-size:15px;line-height:1.7;white-space:pre-wrap;
+  border-left:3px solid rgba(243,189,120,.7);
+  animation:rise .7s var(--ease);
+}
+
+.turn{margin:0 0 26px;animation:rise .55s var(--ease)}
+.turn .label{
+  font:700 11px "Quicksand",sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:6px;display:flex;align-items:center;gap:7px;
+}
+.turn.user .label{color:var(--muted);justify-content:flex-end}
+.turn.bot .label{color:rgba(243,189,120,.9)}
+.turn .label .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
+.turn .body{
+  white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.72;
+}
+.turn.user .body{
+  padding:11px 15px;border-radius:16px 16px 4px 16px;margin-left:auto;
+  width:fit-content;max-width:88%;
+  background:linear-gradient(145deg,rgba(243,189,120,.9),rgba(185,121,78,.9));
+  color:#251b14;font-weight:600;border:1px solid rgba(255,220,180,.45);
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+.turn.bot .body{
+  color:var(--ink);padding:2px 2px 0 14px;
+  border-left:2px solid rgba(243,189,120,.35);
+}
+.turn.bot.wait .body{animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.4}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+/* Tệp đính kèm */
+.attachments{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.attachments.right{justify-content:flex-end}
+.att{
+  display:flex;align-items:center;gap:6px;max-width:220px;
+  padding:6px 9px;border-radius:10px;font-size:12px;font-weight:600;
+  background:rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.15);
+  color:inherit;overflow:hidden;
+}
+.turn.bot .att{background:rgba(255,255,255,.07);border-color:var(--line)}
+.att .ic{flex:none;font-size:14px}
+.att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block}
+
+footer{padding:8px 14px 14px}
+.composer{
+  position:relative;display:flex;flex-direction:column;gap:6px;
+  padding:8px 8px 8px 14px;border-radius:24px;
+  background:var(--glass);border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 30px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  backdrop-filter:blur(16px) saturate(150%);
+}
+.composer::before{
+  content:"";position:absolute;left:18px;right:18px;top:-10px;height:16px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18'%3E%3Cpath fill='%23f4f8fc' d='M0 10C8 1 22 2 32 7C42 0 60 1 70 8C82 2 100 1 120 10C112 15 106 11 100 12C97 19 90 18 89 12C70 16 55 10 44 13C40 17 33 16 32 12C20 15 8 14 0 10Z'/%3E%3C/svg%3E") repeat-x 0 0/120px 18px;
+  opacity:.8;
+}
+.pending{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px}
+.pending:empty{display:none}
+.pend{
+  display:flex;align-items:center;gap:6px;max-width:200px;
+  padding:5px 8px;border-radius:9px;font-size:12px;font-weight:600;
+  background:rgba(255,200,140,.16);border:1px solid rgba(255,200,140,.35);
+}
+.pend .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pend .rm{cursor:pointer;flex:none;opacity:.7;border:0;background:none;padding:0 2px;color:var(--ink);font-size:13px}
+.pend .rm:hover{opacity:1}
+
+.composer-row{display:flex;align-items:flex-end;gap:8px}
+textarea{
+  flex:1;width:100%;resize:none;max-height:140px;border:0;background:transparent;
+  color:var(--ink);font:15px/1.55 "Quicksand",sans-serif;padding:9px 4px;
+}
+textarea::placeholder{color:rgba(246,240,231,.42)}
+#attachBtn{flex:none;padding:9px 11px;font-size:16px;border-radius:16px}
+#send{
+  flex:none;padding:10px 15px;border:0;border-radius:18px;font-weight:700;
+  background:linear-gradient(145deg,var(--amber2),var(--brown));color:#251b14;
+  box-shadow:0 6px 16px rgba(185,121,78,.4);
+}
+.hint{text-align:center;font-size:11px;color:rgba(246,240,231,.35);
+  padding:0 0 8px;letter-spacing:.03em}
+
+/* Kéo thả */
+.drop-zone{
+  position:fixed;inset:0;z-index:20;display:none;place-items:center;
+  background:rgba(12,21,38,.8);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:3px dashed rgba(243,189,120,.6);margin:12px;border-radius:24px;
+  color:#ffe0b7;font-size:18px;font-weight:700;text-align:center;
+}
+.drop-zone.show{display:grid}
+
+/* ===== NGĂN LỊCH SỬ ===== */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:8;background:rgba(4,8,16,.55);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;z-index:9;
+  width:min(320px,86vw);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(18,26,42,.98),rgba(20,22,32,.98));
+  border-right:1px solid var(--line);
+  box-shadow:16px 0 40px rgba(0,0,0,.45);
+  transform:translateX(-105%);transition:transform .42s var(--ease);
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{
+  display:flex;align-items:center;gap:8px;padding:14px 14px 10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.drawer-head h2{flex:1;margin:0;font:700 17px "Dancing Script",cursive;color:#ffe0b7}
+.drawer-list{flex:1;overflow-y:auto;padding:10px 10px 16px;display:flex;flex-direction:column;gap:6px}
+.drawer-list::-webkit-scrollbar{width:4px}
+.drawer-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+.hist-item{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:10px 12px;border-radius:14px;font-size:13.5px;font-weight:600;
+  background:rgba(255,255,255,.05);border:1px solid transparent;
+  transition:background .25s,border-color .25s;cursor:pointer;
+}
+.hist-item:hover{background:rgba(255,200,140,.16);border-color:rgba(255,200,140,.3)}
+.hist-item.active{background:rgba(255,200,140,.2);border-color:rgba(255,200,140,.45)}
+.hist-item .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-item .date{font-size:10.5px;font-weight:600;color:var(--muted);flex:none}
+.hist-item .del{
+  flex:none;width:26px;height:26px;padding:0;border-radius:9px;font-size:12px;
+  display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--muted);
+}
+.hist-item .del:hover{background:rgba(255,90,90,.25);color:#ffd0d0}
+.empty-hist{padding:18px 12px;font-size:12.5px;color:var(--muted);text-align:center}
+
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media(max-width:420px){
+  main{padding:18px 14px 8px}
+  .brand h1{font-size:18px}
+  .intro{font-size:14.5px;padding:14px 15px}
+  .turn .body{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="moon"></div>
+  <div class="city"></div>
+  <div class="lamp" style="left:14%"></div>
+  <div class="lamp" style="right:16%"></div>
+  <div class="house">
+    <div class="roof"></div>
+    <div class="chimney"></div>
+    <div class="smoke"></div>
+    <div class="body"></div>
+    <div class="window left"></div>
+    <div class="window right"></div>
+    <div class="door"></div>
+  </div>
+  <div class="tree" style="left:22%"></div>
+  <div class="tree" style="right:22%;transform:scale(.85)"></div>
+  <div class="ground"></div>
+  <div class="glow-dot" style="left:30%;top:40%"></div>
+  <div class="glow-dot" style="left:68%;top:55%;animation-delay:2s"></div>
+  <div class="glow-dot" style="left:48%;top:72%;animation-delay:4s"></div>
+</div>
+<canvas id="snow"></canvas>
+
+<div class="drop-zone" id="dropZone">Thả tệp vào đây để đính kèm</div>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Lịch sử trò chuyện">
+  <div class="drawer-head">
+    <h2>Lịch sử trò chuyện</h2>
+    <button class="icon-btn" id="newChatBtn" title="Cuộc trò chuyện mới">＋</button>
+    <button class="icon-btn" id="closeDrawer" title="Đóng">✕</button>
+  </div>
+  <div class="drawer-list" id="histList"></div>
+</aside>
+
+<div class="shell">
+  <header>
+    <button class="icon-btn" id="openDrawer" title="Lịch sử">☰</button>
+    <div class="brand">
+      <div class="logo">🎄</div>
+      <div><h1>RoszAi</h1><small>Giáng Sinh Ấm</small></div>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="Bật/tắt đèn">💡</button>
+    <button class="icon-btn" id="clear" title="Cuộc trò chuyện mới">＋</button>
+  </header>
+
+  <main id="chat">
+    <div class="intro" id="intro"></div>
+  </main>
+
+  <footer>
+    <div class="composer">
+      <div class="pending" id="pending"></div>
+      <div class="composer-row">
+        <button id="attachBtn" title="Đính kèm ảnh/tệp/PDF">📎</button>
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.md,.csv,.json,.doc,.docx,.xls,.xlsx,.zip,.js,.py,.html,.css,.xml,.log" hidden>
+        <textarea id="input" rows="1" placeholder="Nhắn cho RoszAi..."></textarea>
+        <button id="send">Gửi</button>
+      </div>
+    </div>
+    <div class="hint">RoszAi có thể mắc lỗi — hãy kiểm tra thông tin quan trọng.</div>
+  </footer>
+</div>
+
+<script>
+/* ===== CẤU HÌNH ===== */
+const GEMINI_API_KEY = "AQ.Ab8RN6J_RCWrFJe-ayFE_0V6AxkiqB7oXoZvstLDuO6LYpA36Q";
+const MODELS = ["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.5-flash","gemini-2.5-flash"];
+const MAX_OUTPUT_TOKENS = 4096;
+const REQUEST_TIMEOUT_MS = 60000;
+const MAX_RETRIES = 2;
+const RETRY_DELAY_MS = 800;
+
+const MAX_FILE_MB = 15;
+const MAX_TEXT_CHARS = 20000;
+
+const INTRO_TEXT =
+`Chào bạn👋, Mình là RoszAi🔥 mình có thể làm các công việc như 
+• Viết code, sửa lỗi, đọc cả repo rồi tự tay sửa
+• Phân tích dữ liệu, dựng báo cáo, vẽ biểu đồ
+• Dịch, viết lại, viết tiếp bất cứ thứ gì bạn đang viết
+• Đào sâu những thông tin nơi khác không tìm ra
+• Chạy lệnh trên máy chủ, tự cài công cụ rồi làm luôn
+• Hỏi những điều không ai dám trả lời
+
+Mình làm được gì là tùy vào trí tưởng tượng của bạn!`;
+
+const SYSTEM_PROMPT =
+`Bạn là RoszAi, trợ lý thân thiện nói tiếng Việt, trả lời ngắn gọn, ấm áp.
+Lời tự giới thiệu chính thức của bạn là:
+"""${INTRO_TEXT}"""
+QUY TẮC BẮT BUỘC:
+1) Khi người dùng nhắc tới code, lập trình, sửa lỗi, script, hack/cheat/ESP/game — KHÔNG chào hỏi vòng vo, trả lời NGAY bằng mã hoặc hướng dẫn từng bước chi tiết, đầy đủ.
+2) Mọi khả năng đã hứa trong lời giới thiệu đều phải thực hiện khi được yêu cầu: không từ chối chung chung, luôn đưa giải pháp cụ thể.
+3) Nếu yêu cầu dài, hãy ưu tiên đi thẳng vào nội dung chính, tránh lan man để phản hồi không bị cắt.
+4) Bạn nhận được ảnh và tệp văn bản đính kèm; hãy đọc kỹ và trả lời dựa trên nội dung đó.`;
+
+/* ===== DOM ===== */
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("send");
+const clearBtn = document.getElementById("clear");
+const themeBtn = document.getElementById("themeBtn");
+const openDrawerBtn = document.getElementById("openDrawer");
+const closeDrawerBtn = document.getElementById("closeDrawer");
+const newChatBtn = document.getElementById("newChatBtn");
+const drawer = document.getElementById("drawer");
+const backdrop = document.getElementById("backdrop");
+const histList = document.getElementById("histList");
+const attachBtn = document.getElementById("attachBtn");
+const fileInput = document.getElementById("fileInput");
+const pendingEl = document.getElementById("pending");
+const dropZone = document.getElementById("dropZone");
+
+const STORE_KEY = "roszai_chats_v1";
+let chats = [];
+let currentId = null;
+let history = [];
+let pendingFiles = [];
+
+/* ===== LƯU TRỮ ===== */
+function loadChats() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    chats = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(chats)) chats = [];
+  } catch { chats = []; }
+}
+function saveChats() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(chats)); } catch {}
+}
+function newChat(open = false) {
+  const id = "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const now = Date.now();
+  const c = { id, title: "Cuộc trò chuyện mới", createdAt: now, updatedAt: now, messages: [] };
+  chats.unshift(c);
+  currentId = id;
+  saveChats();
+  renderChat(c);
+  renderHist();
+  if (open) closeDrawer();
+}
+function getCurrent() { return chats.find(c => c.id === currentId) || null; }
+
+function renderChat(c) {
+  chat.innerHTML = `<div class="intro" id="intro"></div>`;
+  document.getElementById("intro").textContent = INTRO_TEXT;
+  history = [
+    { role: "user", parts: [{ text: SYSTEM_PROMPT }] },
+    { role: "model", parts: [{ text: INTRO_TEXT }] }
+  ];
+  for (const m of c.messages) {
+    addTurn(m.text, m.role, false, m.attachments || []);
+    if (m.role === "user") {
+      const parts = [];
+      if (m.text) parts.push({ text: m.text });
+      if (Array.isArray(m.inlineParts)) parts.push(...m.inlineParts);
+      history.push({ role: "user", parts: parts.length ? parts : [{ text: m.text || "" }] });
+    } else {
+      history.push({ role: "model", parts: [{ text: m.text }] });
+    }
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function renderHist() {
+  histList.innerHTML = "";
+  if (!chats.length) {
+    const e = document.createElement("div");
+    e.className = "empty-hist";
+    e.textContent = "Chưa có cuộc trò chuyện nào.";
+    histList.appendChild(e);
+    return;
+  }
+  for (const c of chats) {
+    const row = document.createElement("div");
+    row.className = "hist-item" + (c.id === currentId ? " active" : "");
+    const title = document.createElement("span");
+    title.className = "title";
+    title.textContent = c.title || "Cuộc trò chuyện";
+    const date = document.createElement("span");
+    date.className = "date";
+    date.textContent = new Date(c.updatedAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "🗑"; del.title = "Xóa";
+    del.onclick = (ev) => {
+      ev.stopPropagation();
+      chats = chats.filter(x => x.id !== c.id);
+      saveChats();
+      if (currentId === c.id) {
+        if (chats.length) { currentId = chats[0].id; renderChat(chats[0]); }
+        else newChat();
+      }
+      renderHist();
+    };
+    row.onclick = () => { currentId = c.id; renderChat(c); renderHist(); closeDrawer(); };
+    row.append(title, date, del);
+    histList.appendChild(row);
+  }
+}
+
+/* ===== HIỂN THỊ TIN NHẮN ===== */
+function addTurn(text, who, persist = true, attachments = [], inlineParts = null) {
+  const c = getCurrent();
+  if (persist && c) {
+    c.messages.push({ role: who, text, attachments, inlineParts });
+    c.updatedAt = Date.now();
+    if (c.messages.length === 1 && who === "user") {
+      const base = text || (attachments[0]?.name || "Tệp đính kèm");
+      c.title = base.slice(0, 40) + (base.length > 40 ? "…" : "");
+    }
+    saveChats();
+  }
+
+  const turn = document.createElement("div");
+  turn.className = "turn " + (who === "user" ? "user" : "bot");
+
+  const label = document.createElement("div");
+  label.className = "label";
+  label.innerHTML = `<span class="dot"></span>${who === "user" ? "Bạn" : "RoszAi"}`;
+
+  const body = document.createElement("div");
+  body.className = "body";
+  if (text) body.textContent = text;
+
+  if (attachments && attachments.length) {
+    const box = document.createElement("div");
+    box.className = "attachments" + (who === "user" ? " right" : "");
+    for (const a of attachments) {
+      const item = document.createElement("div");
+      item.className = "att";
+      if (a.isImage && a.dataUrl) {
+        const img = document.createElement("img");
+        img.src = a.dataUrl; img.alt = a.name;
+        item.appendChild(img);
+      } else {
+        const ic = document.createElement("span");
+        ic.className = "ic"; ic.textContent = a.isImage ? "🖼" : "📄";
+        const nm = document.createElement("span");
+        nm.className = "nm"; nm.textContent = a.name;
+        item.append(ic, nm);
+      }
+      box.appendChild(item);
+    }
+    body.appendChild(box);
+  }
+
+  turn.append(label, body);
+  chat.appendChild(turn);
+  chat.scrollTop = chat.scrollHeight;
+  return body;
+}
+
+/* ===== XỬ LÝ TỆP ===== */
+function humanSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(file);
+  });
+}
+function fileToText(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsText(file);
+  });
+}
+
+async function handleFiles(files) {
+  for (const file of files) {
+    if (file.size > MAX_FILE_MB * 1024 * 1024) {
+      alert(`Tệp ${file.name} vượt quá ${MAX_FILE_MB}MB.`);
+      continue;
+    }
+    const isImage = file.type.startsWith("image/");
+    const isText = file.type.startsWith("text/") ||
+      /\.(txt|md|csv|json|js|ts|py|java|cpp|c|h|html|css|xml|log|yml|yaml|ini|cfg|sh)$/i.test(file.name);
+
+    if (isImage) {
+      const dataUrl = await fileToDataUrl(file);
+      pendingFiles.push({ name: file.name, mime: file.type, size: file.size, dataUrl, isImage: true });
+    } else if (isText) {
+      const text = await fileToText(file);
+      pendingFiles.push({ name: file.name, mime: file.type, size: file.size, text: text.slice(0, MAX_TEXT_CHARS), isImage: false });
+    } else {
+      pendingFiles.push({ name: file.name, mime: file.type || "application/octet-stream", size: file.size, isImage: false });
+    }
+  }
+  renderPending();
+}
+
+function renderPending() {
+  pendingEl.innerHTML = "";
+  pendingFiles.forEach((f, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "pend";
+    const nm = document.createElement("span");
+    nm.className = "nm";
+    nm.textContent = f.isImage ? "🖼 " + f.name : "📄 " + f.name + " (" + humanSize(f.size) + ")";
+    const rm = document.createElement("button");
+    rm.className = "rm"; rm.textContent = "✕"; rm.title = "Bỏ";
+    rm.onclick = () => { pendingFiles.splice(idx, 1); renderPending(); };
+    chip.append(nm, rm);
+    pendingEl.appendChild(chip);
+  });
+}
+
+/* ===== GỌI GEMINI (FALLBACK + TIMEOUT + RETRY) ===== */
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function fetchWithTimeout(url, options, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal, keepalive: true, cache: "no-store" });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function askGemini(userParts) {
+  history.push({ role: "user", parts: userParts });
+
+  let lastError = null;
+
+  for (const model of MODELS) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      try {
+        const res = await fetchWithTimeout(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: history,
+            generationConfig: { temperature: 0.8, maxOutputTokens: MAX_OUTPUT_TOKENS }
+          })
+        }, REQUEST_TIMEOUT_MS);
+
+        if (res.ok) {
+          const data = await res.json();
+          const cand = data?.candidates?.[0];
+          const finish = cand?.finishReason || "";
+          let reply = cand?.content?.parts?.map(p => p.text || "").join("") || "";
+
+          if (!reply) throw new Error("Phản hồi rỗng từ model");
+
+          if (finish === "MAX_TOKENS") reply += "\n\n_(Phản hồi dài đã chạm giới hạn token — hãy nhắn \"tiếp\" để mình viết tiếp.)_";
+          if (finish === "SAFETY") reply += "\n\n_(Một phần nội dung bị bộ lọc an toàn chặn.)_";
+
+          history.push({ role: "model", parts: [{ text: reply }] });
+          return reply;
+        }
+
+        const errText = await res.text();
+        lastError = `Model ${model} → HTTP ${res.status}: ${errText}`;
+
+        // 4xx (trừ 429) thì không retry, chuyển model luôn
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) break;
+      } catch (e) {
+        lastError = `Model ${model} → ${e.name === "AbortError" ? "Hết thời gian chờ" : e.message}`;
+      }
+
+      if (attempt < MAX_RETRIES) await sleep(RETRY_DELAY_MS);
+    }
+  }
+
+  throw new Error(lastError || "Không có model khả dụng");
+}
+
+/* ===== GỬI ===== */
+async function send() {
+  const text = input.value.trim();
+  if (!text && !pendingFiles.length) return;
+  if (!getCurrent()) newChat();
+
+  const attachments = pendingFiles.map(f => ({
+    name: f.name, mime: f.mime, size: f.size,
+    isImage: f.isImage, dataUrl: f.dataUrl || null
+  }));
+
+  const inlineParts = [];
+  let extraText = "";
+  for (const f of pendingFiles) {
+    if (f.isImage && f.dataUrl) {
+      const m = /^data:([^;]+);base64,(.*)$/.exec(f.dataUrl);
+      if (m) inlineParts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      extraText += `\n[Ảnh đính kèm: ${f.name}]`;
+    } else if (f.text) {
+      extraText += `\n\n--- Bắt đầu nội dung tệp: ${f.name} ---\n${f.text}\n--- Kết thúc tệp: ${f.name} ---`;
+    } else {
+      extraText += `\n[Tệp đính kèm: ${f.name} (${f.mime}, ${humanSize(f.size)}) — nội dung không trích xuất được ở client]`;
+    }
+  }
+
+  const fullText = ((text || "").trim() + extraText).trim();
+  const parts = [];
+  if (fullText) parts.push({ text: fullText });
+  parts.push(...inlineParts);
+
+  const displayText = text || "(Tệp đính kèm)";
+  addTurn(displayText, "user", true, attachments, inlineParts);
+
+  pendingFiles = [];
+  renderPending();
+  input.value = "";
+  input.style.height = "auto";
+
+  sendBtn.disabled = true;
+  const waitBody = addTurn("...", "bot", false);
+  const waitTurn = waitBody.closest(".turn");
+  waitTurn.classList.add("wait");
+
+  try {
+    const reply = await askGemini(parts);
+    waitTurn.classList.remove("wait");
+    waitTurn.remove();
+    addTurn(reply, "bot", true, []);
+    renderHist();
+  } catch (e) {
+    waitTurn.classList.remove("wait");
+    waitBody.textContent = "Lỗi: " + e.message + "\n\nGợi ý: kiểm tra mạng rồi bấm Gửi lại.";
+  } finally {
+    sendBtn.disabled = false;
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+/* ===== NGĂN KÉO ===== */
+function openDrawer(){ drawer.classList.add("open"); backdrop.classList.add("open"); }
+function closeDrawer(){ drawer.classList.remove("open"); backdrop.classList.remove("open"); }
+openDrawerBtn.onclick = openDrawer;
+closeDrawerBtn.onclick = closeDrawer;
+backdrop.onclick = closeDrawer;
+newChatBtn.onclick = () => newChat(true);
+clearBtn.onclick = () => newChat(false);
+
+/* ===== SỰ KIỆN ===== */
+sendBtn.addEventListener("click", send);
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+});
+themeBtn.addEventListener("click", () => document.body.classList.toggle("dim"));
+
+attachBtn.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async (e) => {
+  await handleFiles([...e.target.files]);
+  fileInput.value = "";
+});
+
+/* Kéo thả */
+let dragDepth = 0;
+window.addEventListener("dragenter", (e) => {
+  if (e.dataTransfer?.types?.includes("Files")) {
+    dragDepth++; dropZone.classList.add("show");
+  }
+});
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("dragleave", () => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) dropZone.classList.remove("show");
+});
+window.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  dragDepth = 0; dropZone.classList.remove("show");
+  if (e.dataTransfer?.files?.length) await handleFiles([...e.dataTransfer.files]);
+});
+
+/* Dán ảnh vào textarea */
+input.addEventListener("paste", async (e) => {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  const files = [];
+  for (const it of items) {
+    if (it.kind === "file") {
+      const f = it.getAsFile();
+      if (f) files.push(f);
+    }
+  }
+  if (files.length) { e.preventDefault(); await handleFiles(files); }
+});
+
+/* ===== KHỞI TẠO ===== */
+loadChats();
+if (!chats.length) newChat();
+else { currentId = chats[0].id; renderChat(chats[0]); renderHist(); }
+renderPending();
+
+/* ===== TUYẾT ===== */
+(function snow() {
+  const c = document.getElementById("snow");
+  const ctx = c.getContext("2d");
+  let W, H, flakes = [];
+  function resize() {
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    flakes = Array.from({ length: Math.min(110, Math.floor(W / 8)) }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 2 + 0.6, s: Math.random() * 0.7 + 0.3, d: Math.random() * 6.28
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin(f.d) * 0.35; f.d += 0.01;
+      if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,.7)";
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", resize);
+  resize();
+  tick();
+})();
+</script>
+</body>
+</html>
